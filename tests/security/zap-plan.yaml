@@ -1,0 +1,43 @@
+env:
+  contexts:
+    - name: adl-api
+      urls: ["http://127.0.0.1:8090/api/v1"]
+      includePaths: ["http://127.0.0.1:8090/api/v1.*"]
+  parameters:
+    failOnError: false
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  - type: replacer
+    rules:
+      - description: bearer-token
+        matchType: req_header
+        matchString: Authorization
+        matchRegex: false
+        replacementString: "Bearer ${ADL_SCAN_TOKEN}"
+  - type: openapi
+    parameters:
+      apiFile: "c:/Users/Al-Kinz  laptop/Desktop/Adel/backend/storage/app/openapi.json"
+      targetUrl: "http://127.0.0.1:8090/api"
+      context: adl-api
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: activeScan
+    parameters:
+      context: adl-api
+      maxScanDurationInMins: 25
+      maxRuleDurationInMins: 3
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: "c:/Users/Al-Kinz  laptop/Desktop/Adel/tests/security"
+      reportFile: zap-report
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: "."
+      reportFile: zap-report
