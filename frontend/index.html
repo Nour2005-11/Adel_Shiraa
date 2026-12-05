@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <script>
-      const appBase = location.hostname.endsWith(".github.io") ? "/Adel/" : "/";
+      /* GitHub Pages project sites live under /<repo-name>/ — derive it instead of hardcoding. */
+      const repo = location.pathname.split("/").filter(Boolean)[0] || "";
+      const appBase = location.hostname.endsWith(".github.io") ? (repo ? "/" + repo + "/" : "/") : "/";
       document.write(`<base href="${appBase}">`);
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
