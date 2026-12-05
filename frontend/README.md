@@ -71,7 +71,7 @@ cd ../frontend && npm run dev          # الواجهة على http://localhost:
 
 - **Vercel:** اجعلي Root Directory هو `frontend`، وFramework Preset = Other، وBuild Command فارغًا أو `npm run build`، وOutput Directory = `.`. ملف `vercel.json` يتولى تحويل المسارات إلى `index.html`.
 - **GitHub Pages:** يوجد Workflow في `.github/workflows/pages.yml` ينشر محتويات `frontend` كما هي. على GitHub اختاري Settings → Pages → Source: GitHub Actions. يستخدم التطبيق Hash Routing تلقائيًا على نطاق `github.io` لأن GitHub Pages لا يدعم SPA rewrites.
-- **رابط Laravel API:** افتحي `frontend/assets/js/config.js` وضعي رابط Render العام بصيغة `https://YOUR-SERVICE.onrender.com/api/v1` في `window.ADL_API_URL`، ثم انشري الواجهة. لا تضعي مفاتيح أو كلمات مرور في هذا الملف.
+- **رابط Laravel API:** افتحي `frontend/assets/js/config.js` وتم ضبط رابط Render الحالي في `frontend/assets/js/config.js` على `https://adl-backend-80a1.onrender.com/api/v1`. إذا تغيّر عنوان الخدمة، حدّثي هذا السطر ثم أعيدي نشر الواجهة. لا تضعي مفاتيح أو كلمات مرور في هذا الملف.
 - **CORS على Render:** حدّثي متغير `FRONTEND_ORIGINS` ليحتوي Origin الخاص بدومين Vercel وOrigin الخاص بـ GitHub Pages (بدون مسارات أو `/` في النهاية)، ثم أعيدي نشر خدمة Laravel.
 - **Render المجاني:** قد ينام بعد فترة خمول، لذلك أول طلب بعد الخمول قد يتأخر. التحميل المتوازي في الواجهة يقلل زمن الانتظار الناتج عن طلبات API المتتابعة، لكنه لا يلغي وقت إيقاظ الخدمة.
 
