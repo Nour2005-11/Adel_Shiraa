@@ -5,16 +5,16 @@
 
 :root {
   /* Brand */
-  --c-primary: #035966;
-  --c-primary-hover: #024a55;
-  --c-primary-active: #013b44;
-  --c-primary-soft: #e6f1f2;
-  --c-primary-soft-2: #d3e7e9;
-  --c-primary-ink: #023b42;
+  --c-primary: #174B3A;
+  --c-primary-hover: #123D30;
+  --c-primary-active: #0D3025;
+  --c-primary-soft: #E8F0E9;
+  --c-primary-soft-2: #D5E4D8;
+  --c-primary-ink: #102F24;
 
-  --c-secondary: #d5b177;
-  --c-secondary-strong: #b8904f;
-  --c-secondary-soft: #faf4e8;
+  --c-secondary: #C7A66A;
+  --c-secondary-strong: #987744;
+  --c-secondary-soft: #F7F1E5;
 
   /* Semantic */
   --c-danger: #c62828;
@@ -27,17 +27,17 @@
   --c-info-soft: #e8f2fa;
 
   /* Surfaces */
-  --c-bg: #f7f7f7;
+  --c-bg: #F5F6F2;
   --c-surface: #ffffff;
-  --c-surface-2: #fbfbfa;
-  --c-surface-3: #f1f3f3;
-  --c-border: #e2e7e7;
-  --c-border-strong: #cfd8d8;
+  --c-surface-2: #FAFBF8;
+  --c-surface-3: #EEF2ED;
+  --c-border: #E2E8E1;
+  --c-border-strong: #C9D5C9;
 
   /* Text */
-  --c-text: #12333a;
-  --c-text-soft: #4b666b;
-  --c-text-muted: #7a8f92;
+  --c-text: #20352A;
+  --c-text-soft: #5B6D61;
+  --c-text-muted: #849187;
   --c-text-invert: #ffffff;
 
   /* Typography */
@@ -73,10 +73,10 @@
 
   /* Radius */
   --r-sm: 6px;
-  --r: 8px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 20px;
+  --r: 10px;
+  --r-md: 13px;
+  --r-lg: 17px;
+  --r-xl: 22px;
   --r-pill: 999px;
 
   /* Elevation — very subtle per SRS */
@@ -87,7 +87,7 @@
   --sh-focus: 0 0 0 3px rgba(3, 89, 102, 0.22);
 
   /* Layout */
-  --sidebar-w: 268px;
+  --sidebar-w: 260px;
   --topbar-h: 64px;
   --content-max: 1440px;
 

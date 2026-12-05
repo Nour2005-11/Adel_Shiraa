@@ -5,17 +5,21 @@
    Base URL: <meta name="adl-api" content="..."> in index.html, or window.ADL_API_URL.
    ========================================================================== */
 
-const BASE = (
+const configuredBase = (
   window.ADL_API_URL ||
   document.querySelector('meta[name="adl-api"]')?.content ||
-  "http://127.0.0.1:8000/api/v1"
-).replace(/\/+$/, "");
+  ""
+).trim();
+const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+// Never send production users to their own computer. The API URL must be
+// explicitly configured for hosted deployments.
+const BASE = (configuredBase || (isLocal ? "http://127.0.0.1:8000/api/v1" : "")).replace(/\/+$/, "");
 
 const TOKENS_KEY = "adl.tokens";
 
 export class ApiError extends Error {
   constructor(status, error) {
-    super(error?.message || (status === 0 ? "تعذّر الاتصال بالخادم." : `HTTP ${status}`));
+    super(error?.message || (status === 0 ? (BASE ? "تعذّر الاتصال بالخادم. قد يكون الخادم نائمًا أو غير متاح مؤقتًا." : "لم يتم ضبط رابط خادم API للإنتاج. أضيفي رابط Laravel في إعدادات النشر.") : `HTTP ${status}`));
     this.status = status;
     this.code = error?.code || (status === 0 ? "NETWORK" : `HTTP_${status}`);
     this.details = error?.details || {};
@@ -45,6 +49,7 @@ export const apiBase = () => BASE;
 export const setUnauthorizedHandler = (fn) => (onUnauthorized = fn);
 
 async function send(method, path, body, { auth = true, raw = false } = {}) {
+  if (!BASE) return { ok: false, status: 0, json: async () => null, blob: async () => null };
   const headers = { Accept: "application/json" };
   const isForm = body instanceof FormData;
   if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
@@ -114,9 +119,14 @@ export const api = {
 export async function getAll(path, pageSize = 500) {
   const sep = path.includes("?") ? "&" : "?";
   const first = await api.get(`${path}${sep}pageSize=${pageSize}&page=1`);
-  let rows = first.data;
-  for (let p = 2; p <= (first.meta?.lastPage || 1); p += 1) {
-    rows = rows.concat((await api.get(`${path}${sep}pageSize=${pageSize}&page=${p}`)).data);
+  const lastPage = Math.max(1, Number(first.meta?.lastPage) || 1);
+  const rows = [...(first.data || [])];
+  // Fetch subsequent pages in small parallel batches rather than waiting for
+  // every request sequentially. Keep concurrency bounded for the free API host.
+  for (let start = 2; start <= lastPage; start += 3) {
+    const pages = Array.from({ length: Math.min(3, lastPage - start + 1) }, (_, i) => start + i);
+    const results = await Promise.all(pages.map((page) => api.get(`${path}${sep}pageSize=${pageSize}&page=${page}`)));
+    results.forEach((result) => rows.push(...(result.data || [])));
   }
   return { rows, meta: first.meta };
 }

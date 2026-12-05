@@ -5,6 +5,17 @@
 const routes = [];
 let notFoundHandler = null;
 let afterEach = null;
+// GitHub Pages does not support server rewrites. Use hash URLs there while
+// retaining clean History API routes on Vercel and local servers.
+const HASH_ROUTING = window.location.hostname.endsWith(".github.io");
+
+function routeLocation() {
+  if (HASH_ROUTING) {
+    if (window.location.hash.startsWith("#/")) return window.location.hash.slice(1);
+    return "/";
+  }
+  return window.location.pathname + window.location.search;
+}
 
 export function route(path, handler, meta = {}) {
   const keys = [];
@@ -26,7 +37,8 @@ export function onAfterEach(fn) {
 }
 
 export function currentPath() {
-  return window.location.pathname.replace(/\/+$/, "") || "/";
+  const raw = routeLocation();
+  return raw.split("?")[0].replace(/\/+$/, "") || "/";
 }
 
 export function match(pathname) {
@@ -45,17 +57,26 @@ export function match(pathname) {
 export function navigate(to, { replace = false, scroll = true } = {}) {
   const url = new URL(to, window.location.origin);
   const next = url.pathname + url.search;
-  if (next === window.location.pathname + window.location.search) return;
-  if (replace) window.history.replaceState({}, "", next);
-  else window.history.pushState({}, "", next);
+  if (HASH_ROUTING) {
+    const hash = `#${next}`;
+    if (window.location.hash === hash) return;
+    if (replace) window.location.replace(`${window.location.pathname}${window.location.search}${hash}`);
+    else window.location.hash = next;
+  } else {
+    if (next === window.location.pathname + window.location.search) return;
+    if (replace) window.history.replaceState({}, "", next);
+    else window.history.pushState({}, "", next);
+    resolve();
+  }
   if (scroll) window.scrollTo({ top: 0, behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
-  resolve();
 }
 
 export function resolve() {
+  const locationValue = routeLocation();
   const pathname = currentPath();
   const found = match(pathname);
-  const query = Object.fromEntries(new URLSearchParams(window.location.search));
+  const queryString = locationValue.includes("?") ? locationValue.slice(locationValue.indexOf("?") + 1) : "";
+  const query = Object.fromEntries(new URLSearchParams(queryString));
   const ctx = {
     path: pathname,
     query,
@@ -73,6 +94,7 @@ export function resolve() {
 
 export function start() {
   window.addEventListener("popstate", resolve);
+  if (HASH_ROUTING) window.addEventListener("hashchange", resolve);
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-link]");
     if (!a) return;

@@ -1,0 +1,120 @@
+/* ADL visual refinement layer — calm, accessible humanitarian workspace. */
+:root {
+  --sh-xs: 0 1px 2px rgba(24, 48, 34, .045);
+  --sh-sm: 0 2px 8px rgba(24, 48, 34, .055);
+  --sh-md: 0 10px 28px rgba(24, 48, 34, .075);
+  --sh-lg: 0 18px 48px rgba(24, 48, 34, .12);
+  --sh-focus: 0 0 0 3px rgba(23, 75, 58, .16);
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--c-bg); }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid rgba(23, 75, 58, .28); outline-offset: 2px; }
+
+/* Workspace chrome */
+.sidebar {
+  background: linear-gradient(180deg, #fff 0%, #FBFCF9 100%);
+  border-inline-end-color: #E5EAE3;
+}
+.sidebar__brand { padding-block: 22px 18px; }
+.brand__mark { border-radius: 13px; box-shadow: 0 4px 14px rgba(23, 75, 58, .10); }
+.brand__name { letter-spacing: 0; }
+.nav-group { margin-top: 18px; }
+.nav-group__title { padding-inline: 13px; letter-spacing: .035em; }
+.nav-item {
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.nav-item:hover { transform: translateX(-2px); }
+.nav-item.is-active {
+  background: linear-gradient(90deg, #EAF2EB, #F1F6F0);
+  color: #174B3A;
+}
+.nav-item.is-active::before { width: 3px; border-radius: 8px; }
+.topbar {
+  background: rgba(255, 255, 255, .88);
+  border-bottom-color: #E5EAE3;
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.content { padding-block: clamp(20px, 3vw, 34px); }
+.page-head { margin-bottom: 22px; }
+.page-head h1, .page-head__title { letter-spacing: -.025em; }
+
+/* Surfaces and controls */
+.card, .feature, .step-card, .hero__card {
+  border-color: #E3E9E1;
+  border-radius: 16px;
+  box-shadow: 0 2px 9px rgba(24, 48, 34, .035);
+}
+.card { overflow: clip; transition: box-shadow .2s ease, border-color .2s ease; }
+.card:hover { border-color: #D5E1D5; box-shadow: var(--sh-sm); }
+.card__head { padding: 17px 20px; }
+.card__body { padding: 20px; }
+.btn { border-radius: 10px; font-weight: 600; transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
+.btn:active { transform: translateY(1px); }
+.btn--primary { box-shadow: 0 4px 12px rgba(23, 75, 58, .13); }
+.field input, .field select, .field textarea,
+input, select, textarea { border-radius: 10px; }
+.kpi {
+  border: 1px solid #E3E9E1;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff 0%, #FCFDFB 100%);
+  box-shadow: 0 2px 9px rgba(24, 48, 34, .035);
+  padding: 18px;
+}
+.kpi__icon { border-radius: 11px; }
+.kpi__value { letter-spacing: -.035em; }
+.table-wrap, .table-container { border-radius: 12px; }
+thead th { background: #F6F8F4; }
+.badge { border-radius: 999px; }
+
+/* Public welcome experience */
+.hero { background: radial-gradient(ellipse at 82% 12%, rgba(199, 166, 106, .12), transparent 38%); }
+.hero__card { box-shadow: 0 22px 60px rgba(20, 55, 39, .10); }
+.hero__logo { border-radius: 24px; }
+.eyebrow { background: rgba(255,255,255,.82); border-color: #E4EAE2; }
+.hero h1 { letter-spacing: -.035em; }
+.hero h1 em::after { background: rgba(199, 166, 106, .28); }
+.feature:hover { transform: translateY(-3px); box-shadow: var(--sh-md); }
+.feature__icon { border-radius: 13px; background: #EAF2EB; }
+.stats-band { background: linear-gradient(125deg, #12372A 0%, #174B3A 58%, #245A45 100%); }
+.cta-band { background: linear-gradient(125deg, #12372A 0%, #174B3A 58%, #245A45 100%); }
+.step-card__num { background: #174B3A; }
+
+/* Loading placeholders: communicate progress without a blocking spinner. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #E9EEE8;
+  border-radius: 8px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.68), transparent);
+  animation: skeleton-shimmer 1.35s infinite;
+}
+@keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+
+@media (max-width: 767px) {
+  .content { padding: 16px 14px 26px; }
+  .topbar { padding-inline: 14px; }
+  .card__head { padding: 15px 16px; }
+  .card__body { padding: 16px; }
+  .kpi { padding: 14px; }
+  .hero { padding-inline: 18px; }
+  .hero__visual { min-height: 260px; }
+  .float-chip { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skeleton::after { animation: none; }
+  .nav-item:hover, .feature:hover { transform: none; }
+}

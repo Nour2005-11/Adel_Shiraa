@@ -393,17 +393,31 @@ export async function ensureFor(path, params = {}, query = {}) {
     resetData();
     firstLoad = false;
   }
-  for (const s of slicesFor(path)) {
-    if (loaded.has(s)) continue;
+  const slices = slicesFor(path);
+  // Lookups populate shared labels used by the other data mappers, so keep
+  // that dependency first. The remaining route slices are independent and
+  // can be requested together to avoid serial network round-trips.
+  if (slices.includes("lookups") && !loaded.has("lookups")) {
     try {
-      await LOADERS[s]();
-      loaded.add(s);
+      await LOADERS.lookups();
+      loaded.add("lookups");
     } catch (e) {
       if (e instanceof ApiError && (e.status === 401 || e.status === 0)) throw e;
-      console.warn(`[ADL] slice "${s}" not loaded:`, e.message);
-      loaded.add(s);
+      console.warn('[ADL] slice "lookups" not loaded:', e.message);
+      loaded.add("lookups");
     }
   }
+  const pending = slices.filter((name) => name !== "lookups" && !loaded.has(name));
+  await Promise.all(pending.map(async (name) => {
+    try {
+      await LOADERS[name]();
+      loaded.add(name);
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 0)) throw e;
+      console.warn(`[ADL] slice "${name}" not loaded:`, e.message);
+      loaded.add(name);
+    }
+  }));
   // Fresh, route-specific data
   if (path === "/dashboard") {
     // KPIs, coverage summary and aid mix for the selected period (30 days / this month / this year).

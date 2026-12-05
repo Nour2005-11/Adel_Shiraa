@@ -354,9 +354,14 @@ function rerender() {
 let navSeq = 0;
 
 function loadingHtml() {
-  return `<div class="card" style="margin-top:16px"><div class="card__body u-center" style="padding:48px 24px">
-    <span class="kpi__icon" style="margin:0 auto 12px">${icon("refresh")}</span>
-    <p class="u-sm u-muted">جارٍ تحميل البيانات…</p></div></div>`;
+  return `<div class="u-grid u-md-grid-2 u-lg-grid-4" aria-label="جارٍ تحميل البيانات" style="margin-top:8px">
+    ${Array.from({ length: 4 }, () => `<div class="kpi"><div class="skeleton" style="height:12px;width:42%;margin-bottom:18px"></div><div class="skeleton" style="height:28px;width:58%;margin-bottom:12px"></div><div class="skeleton" style="height:10px;width:72%"></div></div>`).join("")}
+    </div>
+    <div class="u-grid u-lg-grid-3" style="margin-top:16px">
+      <div class="card span-2"><div class="card__body" style="padding:22px"><div class="skeleton" style="height:16px;width:32%;margin-bottom:20px"></div><div class="skeleton" style="height:220px;width:100%"></div></div></div>
+      <div class="card"><div class="card__body" style="padding:22px"><div class="skeleton" style="height:16px;width:48%;margin-bottom:20px"></div>${[1,2,3,4].map(() => `<div class="skeleton" style="height:12px;width:100%;margin:17px 0"></div>`).join("")}</div></div>
+    </div>
+    <p class="u-xs u-muted u-center" style="margin-top:14px">جارٍ تجهيز بيانات الصفحة…</p>`;
 }
 
 function errorHtml(message) {
