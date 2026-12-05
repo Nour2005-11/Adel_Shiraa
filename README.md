@@ -67,3 +67,84 @@
 | النشر | GitHub Pages (الواجهة) · Render (الخلفية وقاعدة البيانات) |
 
 ## بنية المشروع
+
+```
+Adel_Shiraa/
+├── frontend/              الواجهة (صفحات، مكونات، i18n عربي/إنجليزي)
+├── backend/               Laravel API: كنترولرات، خدمات، ترحيلات، بذور بيانات
+├── ai-service/            خدمة FastAPI لمطابقة التكرار
+├── tests/                 اختبارات أداء (k6) وأمن (OWASP ZAP)
+├── scripts/               أدوات الإعداد والنشر
+└── .github/workflows/     نشر الواجهة تلقائيًا على GitHub Pages
+```
+
+## التشغيل محليًا
+
+**الخلفية:**
+
+```bash
+cd backend
+composer install
+cp .env.example .env        # إن لم يوجد الملف: أنشئه من متغيرات القسم «البيئة»
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve            # http://127.0.0.1:8000/api/v1
+```
+
+**الواجهة** (بدون تثبيت أي اعتماديات):
+
+```bash
+cd frontend
+npm run dev                  # http://localhost:3000
+```
+
+> الواجهة تقرأ رابط الـ API من `frontend/assets/js/config.js`، ولا تنسَ إضافة عنوان الواجهة إلى `FRONTEND_ORIGINS` في بيئة الخلفية لتجنّب حجب CORS.
+
+## البيئة
+
+| المتغير | الوظيفة |
+|---|---|
+| `DB_CONNECTION` | `pgsql` في الإنتاج، و`sqlite`/`mysql` محليًا |
+| `FRONTEND_ORIGINS` | أصول الواجهة المسموح لها بـ CORS، مفصولة بفواصل |
+| `ADL_AI_URL` / `ADL_AI_KEY` | عنوان خدمة FastAPI والمفتاح المشترك |
+| `ADL_PII_HMAC_KEY` | مفتاح مستقل لأعمدة البحث المشفّرة |
+
+## الاختبارات
+
+```bash
+cd backend && php artisan test            # اختبارات الـ API
+cd ai-service && pytest -q                # قواعد المطابقة
+```
+
+اختبارات الأداء والأمن في `tests/load` و`tests/security` (k6 وOWASP ZAP، مع تقارير قبل الإصلاح وبعده).
+
+## الحماية
+
+- بيانات الهوية والهاتف مشفّرة (AES-256) مع أعمدة HMAC للبحث الدقيق.
+- سجل تدقيق للإضافة فقط، ولا يحتوي أي بيانات شخصية؛ ويُمنع على دور التطبيق تعديله أو حذفه على PostgreSQL.
+- قفل الحساب بعد 5 محاولات فاشلة، وتحديد معدل الطلبات لكل IP ومستخدم.
+- حذف نهائي للبيانات الشخصية بطلب الأسرة، مع إبقاء سجلات المساعدة مجهولة لصحة الإحصاءات.
+
+## النشر
+
+```bash
+./scripts/publish-adel.sh            # نشر الواجهة إلى /adel/
+./scripts/publish-adel.sh --dry-run  # معاينة التغييرات فقط
+```
+
+الخلفية تُنشر على Render من مجلد `backend`، والواجهة على GitHub Pages من مجلد `frontend`.
+
+## الفريق
+
+فريق عَد ل — هاكاثون شراع
+
+| Name | Role |
+|---|---|
+| Eng. Nour Dabour | Frontend Developer & Team Lead |
+| Eng. Rania Elbasyouni | Backend Developer |
+| Eng. Shahd Mansour | Analysis |
+| Eng. Mira Saadat | UI/UX Designer |
+
+---
+
+*نسخة تجريبية لأغراض العرض والتقييم. لا تُدخل معلومات حقيقية.*
